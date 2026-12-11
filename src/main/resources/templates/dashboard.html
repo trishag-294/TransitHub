@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard | RentFlow</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body class="app-page">
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand sidebar-brand" th:href="@{/dashboard}">rentflow<span>.</span></a>
+    <div class="side-label">WORKSPACE</div>
+    <nav class="side-nav">
+      <a class="side-link active" href="#overview"><span class="nav-icon">⌂</span> Overview</a>
+      <a class="side-link" href="#vehicles"><span class="nav-icon">▣</span> Browse vehicles</a>
+      <a class="side-link" href="#rentals"><span class="nav-icon">◷</span><span th:text="${admin ? 'All bookings' : 'My rentals'}">My rentals</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="help-card">
+        <div class="help-icon">✦</div>
+        <strong>Need a hand?</strong>
+        <p>Choose a vehicle and set your expected return time to get started.</p>
+      </div>
+      <div class="side-user">
+        <div class="avatar" th:text="${#strings.substring(user.fullName,0,1).toUpperCase()}">U</div>
+        <div class="side-user-info"><strong th:text="${user.fullName}">User</strong><small th:text="${user.role}">CUSTOMER</small></div>
+        <form method="post" th:action="@{/logout}">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+          <button class="logout-button" type="submit" title="Log out">↗</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="mobile-header">
+      <a class="brand" th:href="@{/dashboard}">rentflow<span>.</span></a>
+      <form method="post" th:action="@{/logout}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button class="btn btn-outline btn-sm" type="submit">Log out</button>
+      </form>
+    </header>
+
+    <section id="overview" class="welcome-row">
+      <div>
+        <span class="eyebrow">YOUR RENTFLOW SPACE</span>
+        <h1 th:text="${'Hello, ' + user.fullName + ' 👋'}">Hello!</h1>
+        <p class="subtext" th:text="${admin ? 'Here is what is happening across your fleet today.' : 'Ready to find your next ride? Your journey starts here.'}">Your overview</p>
+      </div>
+      <div class="date-chip"><span class="date-dot"></span> Rental dashboard</div>
+    </section>
+
+    <div class="alert alert-success" th:if="${param.started}">Your rental has started successfully. Enjoy your ride!</div>
+    <div class="alert alert-success" th:if="${param.returned}">Vehicle returned. Your final bill is ready below.</div>
+    <div class="alert alert-success" th:if="${param.paid}">Payment recorded successfully.</div>
+    <div class="alert alert-error" th:if="${param.error}" th:text="${param.error}">Something went wrong.</div>
+
+    <section class="stats-grid">
+      <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-green">▣</span><span class="stat-caption">FLEET</span></div><strong th:text="${#lists.size(vehicles)}">0</strong><p>Vehicles in the system</p></article>
+      <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple">◷</span><span class="stat-caption">ACTIVITY</span></div><strong th:text="${#lists.size(bookings)}">0</strong><p th:text="${admin ? 'Bookings across the fleet' : 'Your rental records'}">Rental records</p></article>
+      <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange">↗</span><span class="stat-caption">GET STARTED</span></div><strong class="stat-word" th:text="${admin ? 'Manage' : 'Explore'}">Explore</strong><p th:text="${admin ? 'Keep your fleet up to date' : 'Find a ride that fits your day'}">Find your next ride</p></article>
+    </section>
+
+    <section id="vehicles" class="content-section">
+      <div class="section-heading">
+        <div><span class="eyebrow">CHOOSE YOUR RIDE</span><h2 th:text="${admin ? 'Fleet management' : 'Explore the fleet'}">Explore the fleet</h2><p>Browse available vehicles and transparent per-minute rates.</p></div>
+        <div class="search-wrap"><span>⌕</span><input id="vehicleSearch" type="search" placeholder="Search vehicles..."></div>
+      </div>
+      <div class="vehicle-grid">
+        <article class="vehicle-card" th:each="v : ${vehicles}" th:attr="data-search=${v.vehicleName+' '+v.brand+' '+v.model+' '+v.vehicleType}">
+          <div class="vehicle-art" th:classappend="${v.vehicleType}">
+            <span class="vehicle-type" th:text="${v.vehicleType}">CAR</span>
+            <span class="vehicle-emoji" th:text="${v.vehicleType.name()=='CAR' ? '🚘' : (v.vehicleType.name()=='BIKE' ? '🏍️' : '🛵')}">🚘</span>
+            <span class="art-orbit"></span>
+          </div>
+          <div class="vehicle-info">
+            <div class="vehicle-title-row"><h3 th:text="${v.vehicleName}">City Car</h3><span class="availability" th:classappend="${v.vehicleStatus.name()!='AVAILABLE' ? ' unavailable' : ''}" th:text="${v.vehicleStatus}">AVAILABLE</span></div>
+            <p class="vehicle-subtitle" th:text="${v.brand+' '+v.model}">Brand model</p>
+            <div class="vehicle-meta"><strong th:text="${'₹'+v.perMinuteRate+'/min'}">₹1.50/min</strong><span th:text="${v.registrationNumber}">Registration</span></div>
+
+            <form th:if="${!admin and v.vehicleStatus.name()=='AVAILABLE'}" method="post" th:action="@{/rentals/start}" class="rent-form">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+              <input type="hidden" name="vehicleId" th:value="${v.vehicleId}">
+              <label>Expected return time<input type="datetime-local" name="expectedReturnTime" required></label>
+              <button class="btn btn-primary btn-wide" type="submit">Rent this vehicle <span>→</span></button>
+            </form>
+            <p class="unavailable-note" th:if="${v.vehicleStatus.name()!='AVAILABLE'}">This vehicle is currently unavailable.</p>
+
+            <form th:if="${admin}" method="post" th:action="@{'/admin/vehicles/'+${v.vehicleId}+'/rate'}" class="admin-form">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+              <label>Rate per minute<input type="number" step="0.01" min="0" name="rate" th:value="${v.perMinuteRate}" required></label>
+              <button class="btn btn-outline btn-wide" type="submit">Update rate</button>
+            </form>
+            <form th:if="${admin and v.vehicleStatus.name()!='RENTED' and v.vehicleStatus.name()!='UNDER_MAINTENANCE'}" method="post" th:action="@{'/admin/vehicles/'+${v.vehicleId}+'/maintenance'}" class="admin-form">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+              <label>Maintenance note<input name="description" placeholder="Describe the work" required></label>
+              <button class="btn btn-soft btn-wide" type="submit">Send to maintenance</button>
+            </form>
+          </div>
+        </article>
+      </div>
+      <p class="empty-state" id="noVehicles" hidden>No vehicles match your search.</p>
+    </section>
+
+    <section id="rentals" class="content-section rentals-section">
+      <div class="section-heading">
+        <div><span class="eyebrow">YOUR ACTIVITY</span><h2 th:text="${admin ? 'Booking overview' : 'Rental history'}">Rental history</h2><p th:text="${admin ? 'Review customer bookings and rental status.' : 'Track your rides, returns and payment actions.'}">Track your activity</p></div>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Booking</th><th>Vehicle</th><th th:if="${admin}">Customer</th><th>Started</th><th>Status</th><th>Amount / action</th></tr></thead>
+            <tbody>
+              <tr th:each="b : ${bookings}">
+                <td class="booking-id" th:text="${'#RF-'+b.bookingId}">#RF-1</td>
+                <td><strong th:text="${b.vehicle.vehicleName}">Vehicle</strong><small class="table-secondary" th:text="${b.vehicle.brand+' '+b.vehicle.model}">Brand model</small></td>
+                <td th:if="${admin}" th:text="${b.customer.fullName}">Customer</td>
+                <td th:text="${#temporals.format(b.startTime,'dd MMM yyyy, HH:mm')}">Date</td>
+                <td><span class="table-status" th:text="${b.status}">ACTIVE</span></td>
+                <td class="action-cell">
+                  <span th:if="${b.status.name()=='COMPLETED'}" th:text="${'₹'+b.finalAmount+' · '+b.billableMinutes+' min'}">Bill</span>
+                  <form th:if="${!admin and b.status.name()!='COMPLETED'}" method="post" th:action="@{'/rentals/'+${b.bookingId}+'/return'}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button class="btn btn-outline btn-sm" type="submit">Return vehicle</button>
+                  </form>
+                  <form th:if="${!admin and b.status.name()=='COMPLETED'}" method="post" th:action="@{'/rentals/'+${b.bookingId}+'/pay'}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <select name="method"><option value="UPI">Simulated UPI</option><option value="CASH">Cash</option></select>
+                    <button class="btn btn-primary btn-sm" type="submit">Pay</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(bookings)}"><td class="empty-table" th:attr="colspan=${admin ? 6 : 5}">No rental activity yet. Choose a vehicle above to get started.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <footer class="page-footer">RentFlow <span>·</span> Smart vehicle rentals</footer>
+  </main>
+</div>
+</body>
+</html>
