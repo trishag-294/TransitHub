@@ -716,8 +716,8 @@
                                     </form>
 
 
-                                    <!-- PAYMENT -->
-                                    <form th:if="${!admin and b.status.name()=='COMPLETED'}"
+                                    <!-- PAYMENT: show only for completed bookings that are not paid -->
+                                    <form th:if="${!admin and b.status.name()=='COMPLETED' and !paidBookingIds.contains(b.bookingId)}"
                                           method="post"
                                           th:action="@{'/rentals/'+${b.bookingId}+'/pay'}">
 
@@ -736,6 +736,12 @@
                                         </button>
 
                                     </form>
+
+                                    <!-- PAYMENT ALREADY COMPLETED -->
+                                    <span th:if="${!admin and b.status.name()=='COMPLETED' and paidBookingIds.contains(b.bookingId)}"
+                                          class="availability">
+                                        ✓ PAID
+                                    </span>
 
                                 </td>
 
