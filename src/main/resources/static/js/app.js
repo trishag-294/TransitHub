@@ -6,17 +6,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
 
   const search = document.getElementById('vehicleSearch');
+
   const cards = Array.from(
     document.querySelectorAll('.vehicle-card')
   );
+
   const empty = document.getElementById('noVehicles');
 
   if (search) {
     search.addEventListener('input', () => {
+
       const query = search.value.trim().toLowerCase();
       let visible = 0;
 
       cards.forEach(card => {
+
         const match = (card.dataset.search || '')
           .toLowerCase()
           .includes(query);
@@ -24,11 +28,13 @@ document.addEventListener('DOMContentLoaded', () => {
         card.hidden = !match;
 
         if (match) visible++;
+
       });
 
       if (empty) {
         empty.hidden = visible !== 0;
       }
+
     });
   }
 
@@ -48,6 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
       );
 
       input.min = now.toISOString().slice(0, 16);
+
     });
 
 
@@ -60,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return '₹' + value.toFixed(2);
   };
 
-  // Format timer values
+  // Format timer values with leading zeros
   const pad = number => {
     return String(number).padStart(2, '0');
   };
@@ -80,12 +87,14 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Get vehicle rates
+      // Get vehicle rental rates
       const rentalRate = Number(panel.dataset.rate || 0);
       const lateRate = Number(panel.dataset.lateRate || 0);
 
-      if (!Number.isFinite(rentalRate) ||
-          !Number.isFinite(lateRate)) {
+      if (
+        !Number.isFinite(rentalRate) ||
+        !Number.isFinite(lateRate)
+      ) {
         return;
       }
 
@@ -114,19 +123,22 @@ document.addEventListener('DOMContentLoaded', () => {
       // ======================================
       // B. RUNNING FARE
       // ======================================
-      // Based on actual elapsed time.
-      // Updates every second.
+      // Round up every started minute.
+      // Minimum charge is one minute.
+
+      const billableMinutes = Math.max(
+        1,
+        Math.ceil(elapsedSeconds / 60)
+      );
 
       const runningFare =
-        (elapsedSeconds / 60) * rentalRate;
+        billableMinutes * rentalRate;
 
 
       // ======================================
       // C. ESTIMATED FARE
       // ======================================
-      // Based on the COMPLETE planned rental
-      // duration selected by the customer.
-      // Does NOT change every second.
+      // Based on the complete planned rental duration.
 
       let plannedMinutes = 0;
 
@@ -137,9 +149,8 @@ document.addEventListener('DOMContentLoaded', () => {
           (expected.getTime() - start.getTime()) / 1000
         );
 
-        // Round up partial minutes to match
-        // the server's billing policy.
         plannedMinutes = Math.ceil(plannedSeconds / 60);
+
       }
 
       const estimatedFare =
@@ -149,7 +160,6 @@ document.addEventListener('DOMContentLoaded', () => {
       // ======================================
       // D. LATE RETURN FEE
       // ======================================
-      // Starts only after expected return time.
 
       let lateSeconds = 0;
 
@@ -157,21 +167,23 @@ document.addEventListener('DOMContentLoaded', () => {
         !Number.isNaN(expected.getTime()) &&
         now.getTime() > expected.getTime()
       ) {
+
         lateSeconds = Math.floor(
           (now.getTime() - expected.getTime()) / 1000
         );
+
       }
 
       // Charge each started late minute
       const lateMinutes = Math.ceil(lateSeconds / 60);
 
-      const lateFee = lateMinutes * lateRate;
+      const lateFee =
+        lateMinutes * lateRate;
 
 
       // ======================================
       // E. ESTIMATED TOTAL
       // ======================================
-      // Planned rental fare + late fee, if any.
 
       const estimatedTotal =
         estimatedFare + lateFee;
@@ -226,10 +238,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // 4. START TIMER
   // ==========================================
 
-  // Immediately calculate values when dashboard loads
+  // Calculate immediately when dashboard loads
   updateRideTimers();
 
-  // Refresh running fare and elapsed time every second
+  // Update every second
   if (document.querySelector('.live-ride')) {
 
     window.setInterval(() => {
