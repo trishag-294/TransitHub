@@ -13,4 +13,9 @@ public class Car extends Vehicle {
  @Override public BigDecimal calculateRentalCost(long minutes) {
   return getPerMinuteRate().multiply(BigDecimal.valueOf(Math.max(0,minutes)));
  }
+ // Late fee is charged for each started minute after the expected return time.
+ @Override public BigDecimal calculateLateFee(long lateMinutes) {
+  return new BigDecimal("2.00").multiply(BigDecimal.valueOf(Math.max(0, lateMinutes)));
+ }
+
 }

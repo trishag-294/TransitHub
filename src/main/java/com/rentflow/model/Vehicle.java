@@ -23,6 +23,8 @@ public abstract class Vehicle {
   this.vehicleName=name; this.registrationNumber=registration; this.brand=brand; this.model=model; this.perMinuteRate=rate; this.description=description;
  }
  public abstract BigDecimal calculateRentalCost(long minutes);
+ /** Vehicle-specific late-return charge; overridden by each vehicle subtype. */
+ public abstract BigDecimal calculateLateFee(long lateMinutes);
  public Long getVehicleId(){return vehicleId;} public String getVehicleName(){return vehicleName;}
  public String getRegistrationNumber(){return registrationNumber;} public String getBrand(){return brand;}
  public String getModel(){return model;} public VehicleType getVehicleType(){return vehicleType;}

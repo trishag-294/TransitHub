@@ -27,7 +27,11 @@ public class VehicleRentalService {
   if(booking.getStatus()==BookingStatus.COMPLETED) throw new InvalidRentalException("Booking already completed");
   LocalDateTime returned=LocalDateTime.now();
   long minutes=billing.calculateBillableMinutes(booking.getStartTime(),returned);
-  booking.complete(returned,minutes,billing.calculateAmount(minutes,booking.getAppliedRate()));
+  long lateMinutes=billing.calculateLateMinutes(booking.getExpectedReturnTime(),returned);
+  java.math.BigDecimal lateFee=booking.getVehicle().calculateLateFee(lateMinutes);
+  java.math.BigDecimal rentalAmount=billing.calculateAmount(minutes,booking.getAppliedRate());
+  java.math.BigDecimal finalAmount=rentalAmount.add(lateFee).setScale(2,java.math.RoundingMode.HALF_UP);
+  booking.complete(returned,minutes,lateMinutes,lateFee,finalAmount);
   booking.getVehicle().setVehicleStatus(VehicleStatus.AVAILABLE);
   return bookings.save(booking);
  }

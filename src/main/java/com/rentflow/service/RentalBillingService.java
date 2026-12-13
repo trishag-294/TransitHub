@@ -14,4 +14,9 @@ public class RentalBillingService {
  public BigDecimal calculateAmount(long minutes,BigDecimal rate) {
   return rate.multiply(BigDecimal.valueOf(minutes)).setScale(2,java.math.RoundingMode.HALF_UP);
  }
+ public long calculateLateMinutes(LocalDateTime expectedReturn,LocalDateTime actualReturn) {
+  if(expectedReturn==null || !actualReturn.isAfter(expectedReturn)) return 0;
+  return calculateBillableMinutes(expectedReturn,actualReturn);
+ }
 }
+
