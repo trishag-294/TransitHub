@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.rentflow.model.Payment;
+
 @Controller
 public class PageController {
 
@@ -104,6 +106,17 @@ public class PageController {
                         .filter(p -> p.getStatus() == PaymentStatus.PAID)
                         .map(p -> p.getBooking().getBookingId())
                         .collect(Collectors.toSet())
+        );
+
+                // bookingId -> Payment (used by both customer and admin tables)
+        model.addAttribute(
+                "paymentMap",
+                payments.findAll().stream()
+                        .filter(p -> p.getStatus() == PaymentStatus.PAID)
+                        .collect(Collectors.toMap(
+                                p -> p.getBooking().getBookingId(),
+                                p -> p
+                        ))
         );
 
         model.addAttribute(

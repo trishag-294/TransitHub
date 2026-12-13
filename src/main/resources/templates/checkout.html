@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Checkout | RentFlow</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .co-wrap{min-height:100vh;background:#f3f6f2;display:grid;place-items:center;padding:28px}
+        .co-card{width:min(520px,100%);background:#fff;border-radius:18px;padding:32px;box-shadow:0 25px 80px rgba(25,54,39,.12)}
+        .co-card h2{font:800 24px Manrope,sans-serif;margin:6px 0 18px}
+        .co-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eef2ee;font-size:13px}
+        .co-row span:first-child{color:#6b7a70}
+        .co-total{display:flex;justify-content:space-between;align-items:center;margin:18px 0;padding:16px;background:#123d2d;color:#fff;border-radius:12px;font-size:15px}
+        .co-total strong{font-size:24px}
+        .co-method{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #dfe7e0;border-radius:10px;margin-bottom:10px;cursor:pointer;font-size:13px}
+        .co-method input{width:auto}
+        .co-upi{margin:6px 0 12px}
+        .co-upi input{width:100%;padding:12px;border:1px solid #dfe7e0;border-radius:9px;font-size:13px}
+        .co-actions{display:flex;gap:10px;margin-top:18px}
+        .co-actions .btn{flex:1;text-align:center;text-decoration:none}
+    </style>
+</head>
+<body>
+<div class="co-wrap">
+    <div class="co-card">
+        <span class="eyebrow">CHECKOUT</span>
+        <h2>Pay for your ride</h2>
+
+        <div class="alert alert-error" th:if="${param.upiError}">
+            Please enter a valid UPI ID (example: name@upi).
+        </div>
+
+        <div class="co-row"><span>Booking</span><strong th:text="${'#RF-'+booking.bookingId}">#RF-1</strong></div>
+        <div class="co-row"><span>Vehicle</span>
+            <strong th:text="${booking.vehicle.vehicleName+' ('+booking.vehicle.brand+' '+booking.vehicle.model+')'}">Vehicle</strong></div>
+        <div class="co-row"><span>Started</span>
+            <strong th:text="${#temporals.format(booking.startTime,'dd MMM yyyy, HH:mm')}">Start</strong></div>
+        <div class="co-row"><span>Returned</span>
+            <strong th:text="${#temporals.format(booking.actualReturnTime,'dd MMM yyyy, HH:mm')}">End</strong></div>
+        <div class="co-row"><span>Billable time</span>
+            <strong th:text="${booking.billableMinutes+' min @ ₹'+booking.appliedRate+'/min'}">10 min</strong></div>
+        <div class="co-row"><span>Rental charge</span>
+            <strong th:text="${'₹'+booking.finalAmount.subtract(booking.lateFeeAmount)}">₹0.00</strong></div>
+        <div class="co-row" th:if="${booking.lateMinutes > 0}"><span>Late fee</span>
+            <strong th:text="${'₹'+booking.lateFeeAmount+' ('+booking.lateMinutes+' min late)'}">₹0.00</strong></div>
+
+        <div class="co-total">
+            <span>Total payable</span>
+            <strong th:text="${'₹'+booking.finalAmount}">₹0.00</strong>
+        </div>
+
+        <form method="post" th:action="@{'/rentals/'+${booking.bookingId}+'/pay'}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <label class="co-method">
+                <input type="radio" name="method" value="UPI" checked onchange="toggleUpi()">
+                <span>UPI (simulated)</span>
+            </label>
+            <div class="co-upi" id="upiBox">
+                <input type="text" name="upiId" id="upiId" placeholder="yourname@upi">
+            </div>
+
+            <label class="co-method">
+                <input type="radio" name="method" value="CASH" onchange="toggleUpi()">
+                <span>Cash</span>
+            </label>
+
+            <div class="co-actions">
+                <a class="btn btn-outline" th:href="@{/dashboard}">Cancel</a>
+                <button class="btn btn-primary" type="submit"
+                        th:text="${'Confirm & Pay ₹'+booking.finalAmount}">Confirm &amp; Pay</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleUpi() {
+        var upi = document.querySelector('input[name="method"]:checked').value === 'UPI';
+        document.getElementById('upiBox').style.display = upi ? 'block' : 'none';
+        document.getElementById('upiId').required = upi;
+    }
+    toggleUpi();
+</script>
+</body>
+</html>
