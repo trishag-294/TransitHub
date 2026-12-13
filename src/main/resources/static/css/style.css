@@ -9,3 +9,214 @@
 .live-ride small { color: var(--muted, #9aa6a0); font-size: 11px; }
 .live-ride strong { color: var(--text, #e8eee9); font-variant-numeric: tabular-nums; }
 .live-ride .ride-total { color: #79c99a; }
+
+/* =========================================
+   ADMIN ADD VEHICLE FORM
+========================================= */
+
+.add-vehicle-panel {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px;
+    box-shadow: var(--shadow);
+}
+
+.add-vehicle-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.add-vehicle-heading h2 {
+    font: 800 23px Manrope, sans-serif;
+    margin: 8px 0;
+    color: var(--ink);
+}
+
+.add-vehicle-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.add-vehicle-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #e9f5e9;
+    color: var(--green);
+    font-size: 26px;
+}
+
+.add-vehicle-form {
+    display: grid;
+    gap: 18px;
+}
+
+.add-vehicle-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.add-vehicle-form label {
+    display: block;
+    min-width: 0;
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.add-vehicle-form input,
+.add-vehicle-form select,
+.add-vehicle-form textarea {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fbfcfb;
+    color: var(--ink);
+    font: 12px 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.add-vehicle-form input,
+.add-vehicle-form select {
+    min-height: 43px;
+}
+
+.add-vehicle-form textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+
+.add-vehicle-form input:focus,
+.add-vehicle-form select:focus,
+.add-vehicle-form textarea:focus {
+    border-color: #6da783;
+    box-shadow: 0 0 0 3px rgba(23, 107, 74, .09);
+}
+
+.add-vehicle-form input::placeholder,
+.add-vehicle-form textarea::placeholder {
+    color: #a0aaa4;
+}
+
+.add-vehicle-description {
+    width: 100%;
+}
+
+.add-vehicle-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-top: 17px;
+    border-top: 1px solid var(--line);
+}
+
+.add-vehicle-footer p {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 0;
+}
+
+.add-vehicle-footer button {
+    min-width: 155px;
+    padding: 13px 20px;
+}
+
+@media (max-width: 950px) {
+    .add-vehicle-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .add-vehicle-panel {
+        padding: 18px;
+    }
+
+    .add-vehicle-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .add-vehicle-heading {
+        align-items: flex-start;
+    }
+
+    .add-vehicle-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .add-vehicle-footer button {
+        width: 100%;
+    }
+}
+
+/* =====================================
+   VEHICLE TYPE DROPDOWN
+===================================== */
+
+.add-vehicle-form select#newVehicleType {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 40px 12px 14px;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    background-color: #202521;
+    color: #f4f7f4;
+
+    border: 1px solid #46534b;
+    border-radius: 9px;
+
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    outline: none;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a8dcae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+
+    transition: border-color .2s, box-shadow .2s;
+    color-scheme: dark;
+}
+
+.add-vehicle-form select#newVehicleType:hover {
+    border-color: #78a98a;
+}
+
+.add-vehicle-form select#newVehicleType:focus {
+    border-color: #6dbb86;
+    box-shadow: 0 0 0 3px rgba(109, 187, 134, .15);
+}
+
+.add-vehicle-form select#newVehicleType option {
+    background-color: #202521;
+    color: #f4f7f4;
+    padding: 12px;
+    border-radius: 18px;
+}
+
+.add-vehicle-form select#newVehicleType option:checked {
+    background-color: #176b4a;
+    color: white;
+}
